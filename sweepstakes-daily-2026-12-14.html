@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sweepstakes Daily Report</title>
+<style>
+:root{--critical:#7f1d1d;--high:#dc2626;--med:#ea580c;--low:#16a34a;--bg:#f1f5f9;--surface:#ffffff;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;--accent:#2563eb;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);padding:16px;font-size:14px;}
+a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
+/* header */
+.header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 18px;}
+.header h1{font-size:17px;font-weight:700;color:var(--text);}
+.lang-toggle{display:flex;gap:6px;}
+.lang-btn{padding:4px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer;font-size:12px;}
+.lang-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+/* stats bar */
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.stat-item{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-size:13px;color:var(--muted);}
+.stat-item strong{font-size:16px;margin-right:4px;color:var(--text);}
+/* alert summary */
+.alert-box{background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:16px 20px;margin-bottom:20px;}
+.alert-box h2{font-size:14px;font-weight:700;margin-bottom:14px;color:#92400e;}
+.alert-items{display:flex;flex-direction:column;}
+.alert-item-row{padding:12px 0;border-bottom:1px solid #fde68a;}
+.alert-item-row:last-child{border-bottom:none;padding-bottom:2px;}
+.alert-item-header{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;line-height:1.5;margin-bottom:5px;}
+.alert-item-header .a-source{font-size:13px;font-weight:700;color:#1a1a1a;}
+.alert-item-header a{font-size:13px;font-weight:500;color:#1d4ed8;text-decoration:none;}
+.alert-item-header a:hover{text-decoration:underline;}
+.alert-item-analysis{font-size:12px;color:#78350f;line-height:1.75;padding-left:22px;white-space:pre-line;}
+.alert-item[data-threat=low]{font-size:13px;color:#166534;}
+/* section */
+.section-title{font-size:15px;font-weight:700;margin:20px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--border);color:var(--text);}
+/* card grid */
+.news-grid,.linkedin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:8px;}
+/* card */
+.news-card,.li-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.news-card:hover,.li-card:hover{border-color:#94a3b8;box-shadow:0 2px 8px rgba(0,0,0,.10);}
+/* threat badge */
+.threat-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.5px;}
+.threat-critical{background:#fce7e7;color:#7f1d1d;font-weight:700;}
+.threat-high{background:#fee2e2;color:#b91c1c;}
+.threat-medium{background:#ffedd5;color:#c2410c;}
+.threat-low{background:#dcfce7;color:#15803d;}
+/* tags row */
+.tags-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
+.tag{padding:2px 7px;border-radius:4px;font-size:11px;border:1px solid var(--border);background:var(--bg);color:var(--muted);}
+.cat-regulation{border-color:#fca5a5;color:#dc2626;background:#fef2f2;}
+.cat-market{border-color:#a5b4fc;color:#4338ca;background:#eef2ff;}
+.cat-product{border-color:#6ee7b7;color:#059669;background:#ecfdf5;}
+.cat-strategy{border-color:#fcd34d;color:#b45309;background:#fffbeb;}
+.cat-self{background:#fee2e2;border-color:#fca5a5;color:#b91c1c;}
+.source-tag{color:var(--muted);}
+/* card title */
+.card-title{font-size:13px;font-weight:600;line-height:1.4;color:var(--text);}
+.card-summary{font-size:12px;color:var(--muted);line-height:1.6;}
+/* analysis */
+.analysis-block{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 12px;margin-top:10px;}
+.analysis-title{font-size:11px;font-weight:700;color:#7c3aed;margin-bottom:4px;}
+.analysis-text{font-size:12px;color:#475569;line-height:1.6;} .analysis-line{margin-bottom:4px;}
+/* copy btn */
+.copy-btn{align-self:flex-end;padding:3px 8px;background:transparent;border:1px solid var(--border);border-radius:4px;color:var(--muted);cursor:pointer;font-size:11px;}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent);}
+/* filter bar */
+.filter-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;align-items:center;}
+.filter-btn{padding:4px 12px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;font-size:12px;}
+.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.filter-btn[data-value=critical].active{background:#7f1d1d;border-color:#7f1d1d;}
+.filter-btn[data-value=high].active{background:#dc2626;border-color:#dc2626;}
+.filter-btn[data-value=medium].active{background:#ea580c;border-color:#ea580c;}
+.filter-btn[data-value=low].active{background:#16a34a;border-color:#16a34a;}
+.filter-sep{color:var(--border);padding:0 4px;font-size:16px;}
+/* impact box (per-card impact + action) */
+.impact-box{background:#fefce8;border:1px solid #fde047;border-radius:6px;padding:8px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px;}
+.impact-line{font-size:12px;color:#1e293b;line-height:1.6;}
+.impact-line.is-action{color:#166534;}
+/* dara state impact badge (regulation cards only) */
+.dara-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;border:1px solid;margin-top:4px;}
+.dara-badge.federal{background:#7f1d1d;color:#fff;border-color:#7f1d1d;}
+.dara-badge.active-big{background:#fce7e7;color:#7f1d1d;border-color:#fca5a5;}
+.dara-badge.active{background:#fff7ed;color:#9a3412;border-color:#fdba74;}
+.dara-badge.blocked{background:#f0fdf4;color:#166534;border-color:#86efac;}
+/* competitor watch panel */
+.comp-watch{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:14px 18px;margin-bottom:16px;}
+.comp-watch-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.comp-watch-hdr-left{display:flex;flex-direction:column;gap:2px;}
+.comp-watch-title{font-size:15px;font-weight:700;color:var(--text);}
+.comp-watch-sub{font-size:12px;color:var(--muted);}
+.comp-filter-btns{display:flex;gap:4px;}
+.comp-filter-btn{padding:3px 10px;border-radius:5px;border:1px solid var(--border);font-size:11px;cursor:pointer;background:#f8fafc;color:var(--muted);}
+.comp-filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.comp-tier-section{margin-bottom:10px;}
+.comp-tier-section:last-of-type{margin-bottom:0;}
+.comp-tier-hdr{display:flex;align-items:center;gap:8px;border-left:3px solid #cbd5e1;padding-left:10px;margin-bottom:8px;}
+.comp-tier-hdr.has-active{border-color:var(--accent);}
+.comp-tier-name{font-size:13px;font-weight:600;color:var(--text);}
+.comp-active-badge{font-size:11px;padding:1px 8px;border-radius:10px;background:#e2e8f0;color:var(--muted);}
+.comp-active-badge.has-active{background:#dcfce7;color:#166534;}
+.comp-tier-toggle{margin-left:auto;font-size:11px;color:var(--muted);cursor:pointer;user-select:none;padding:2px 6px;border-radius:4px;border:1px solid var(--border);}
+.comp-tier-toggle:hover{background:var(--bg);}
+.comp-chips{display:flex;flex-wrap:wrap;gap:5px;}
+.comp-chips.collapsed{display:none;}
+.comp-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;border:1px solid var(--border);background:#f8fafc;color:var(--muted);}
+.comp-chip.active{background:#fff;color:var(--text);cursor:pointer;}
+.comp-chip.active.threat-critical{border-color:var(--critical);background:#fce7e7;color:#7f1d1d;}
+.comp-chip.active.threat-high{border-color:var(--high);background:#fef2f2;color:#991b1b;}
+.comp-chip.active.threat-medium{border-color:var(--med);background:#fff7ed;color:#9a3412;}
+.comp-chip.active.threat-low{border-color:var(--low);background:#f0fdf4;color:#166534;}
+.comp-chip-count{font-weight:700;font-size:11px;}
+.comp-legend{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-top:12px;border-top:1px solid var(--border);padding-top:8px;}
+/* advice box */
+.advice-box{background:#f0f4ff;border:1px solid #a5b4fc;border-radius:10px;padding:14px;margin-bottom:16px;}
+.advice-box h2{font-size:14px;font-weight:700;margin-bottom:8px;color:#3730a3;}
+.advice-text{font-size:13px;color:#1e293b;line-height:1.8;}
+.advice-section{font-size:13px;font-weight:700;margin:8px 0 4px;color:#3730a3;}
+.advice-section.signals{color:#6d28d9;}
+.advice-section.actions{color:#0f766e;}
+.advice-section.state-impact{color:#1d4ed8;}
+.advice-bullet{font-size:13px;color:#1e293b;line-height:1.7;padding-left:8px;margin-bottom:2px;}
+.advice-bullet.signal-bullet{color:#4c1d95;}
+.advice-bullet.action-bullet{color:#134e4a;}
+.advice-bullet.state-bullet{color:#1e3a8a;}
+/* section accent colors */
+.section-title[data-section=prediction_market]{border-color:#7c3aed;color:#5b21b6;}
+.section-title[data-section=market_opportunity]{border-color:#059669;color:#065f46;}
+.section-title[data-section=product]{border-color:#0284c7;color:#0c4a6e;}
+.section-title[data-section=news]{border-color:#94a3b8;}
+/* footer */
+.footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;}
+/* date nav */
+.date-nav{display:flex;gap:8px;align-items:center;font-size:12px;}
+.date-nav a{color:var(--accent);}
+/* language control */
+[data-en]{display:none;}
+body.lang-en [data-zh]{display:none;}
+body.lang-en [data-en]{display:inline;}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>📊 <span data-zh="">Sweepstakes Casino 競品日報</span><span data-en="">Sweepstakes Casino Daily Report</span><span class="report-date"> 2026-12-14</span></h1>
+<div class="date-nav" id="dateNav"><a href="archive/2026-12-14.html">📁 Archive</a></div>
+<div class="lang-toggle">
+<button class="lang-btn active" id="btnZh" onclick="setLang('zh')">中文</button>
+<button class="lang-btn" id="btnEn" onclick="setLang('en')">EN</button>
+</div>
+</div>
+<!-- stats bar -->
+<div class="stats" id="statsBar"><div class="stat-item"><strong>⚖️ 1</strong><span data-zh="">法規風險</span><span data-en="">Regulation</span></div><div class="stat-item"><strong>💼 4</strong><span data-zh="">競品動態</span><span data-en="">Competitor</span></div><div class="stat-item"><strong>🌐 0</strong><span data-zh="">市場機會</span><span data-en="">Market Opp</span></div><div class="stat-item"><strong>🎮 0</strong><span data-zh="">產品趨勢</span><span data-en="">Product</span></div><div class="stat-item"><strong>📰 7</strong><span data-zh="">一般新聞</span><span data-en="">News</span></div><div class="stat-item"><strong>🚨 0</strong><span data-zh="">緊急</span><span data-en="">Critical</span></div><div class="stat-item"><strong>🔴 1</strong><span data-zh="">高威脅</span><span data-en="">High Threat</span></div><div class="stat-item"><strong>🟠 0</strong><span data-zh="">中威脅</span><span data-en="">Medium</span></div><div class="stat-item"><strong>🟢 11</strong><span data-zh="">低威脅</span><span data-en="">Low Threat</span></div></div>
+<!-- alert summary -->
+<div class="alert-box" id="alertBox">
+<h2>🚨 <span data-zh="">警示摘要</span><span data-en="">Alert Summary</span></h2>
+<div class="alert-items" id="alertItems"><div class="alert-item-row" data-threat="high"><div class="alert-item-header">🔴 <span class="tag cat-regulation"><span data-zh="">法規</span><span data-en="">Regulation</span></span><span class="a-source">GNews:Sweepstakes：</span><a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTE5GLW9FQkhrcDdNSW1YRE9MRjNUQWc3S3FuaUJfb1NuMWt4TjRsYU1ZTWU1VnlXYmJpZ0xMVlhJRVJaU2pKVUdFa3FXdFlOSDh1LXRxR0p2RQ?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">2026年紐約抽獎式賭場法律：是否已被禁？有何變動 - gHacks</span><span data-en="">New York Sweepstakes Casino Law 2026: Is It Banned, and What Changed - gHacks</span></a></div><div class="alert-item-analysis"><span data-zh="">⚡ 影響：Dara 已完成該州撤出作業，此事件對其而言已屬完結之歷史事實，不具備未來潛在風險。
+✅ 建議行動：【全面禁止】鎖定紐約州發布營運禁令，嚴格限制所有內部團隊產出針對該州的任何商業或行銷行動，並禁止以該州案例作為延伸假設其他地區風險的依據。</span></div></div></div>
+</div>
+<!-- daily advice -->
+<div class="advice-box" id="adviceBox">
+<h2>📡 <span data-zh="">今日訊號</span><span data-en="">Today's Signals</span></h2>
+<div class="advice-text" id="adviceText"><p class="advice-bullet signal-bullet">• 競品平臺在 2026 年底全面聚焦於加密貨幣整合與高額免存款虛擬幣促銷，加速爭奪新世代玩家的目光與黏著度。</p><p class="advice-bullet signal-bullet">• 產業媒體與評比網站持續推陳出新，透過 2026 年最佳替代網站與新站點清單，深化玩家對抽獎式賭場的品牌轉換意願。</p><p class="advice-bullet signal-bullet">• 博弈產業龍頭藉由強勁的資本表現展現市場擴張氣勢，帶動整體數位娛樂與虛擬幣遊戲生態的高度競爭。</p></div>
+</div>
+<!-- competitor watch -->
+<div class="comp-watch" id="compWatch">
+<div class="comp-watch-hdr">
+<div class="comp-watch-hdr-left">
+<span class="comp-watch-title">🏆 <span data-zh="">競品動態雷達</span><span data-en="">Competitor Watch</span></span>
+<span class="comp-watch-sub" id="compSubtitle">今日 2 家有新動態</span>
+</div>
+<div class="comp-filter-btns">
+<button class="comp-filter-btn active" id="compBtnAll" onclick="compFilter('all')"><span data-zh="">全部</span><span data-en="">All</span></button>
+<button class="comp-filter-btn" id="compBtnActive" onclick="compFilter('active')"><span data-zh="">僅有動態</span><span data-en="">Active only</span></button>
+</div>
+</div>
+<div id="compGrid"><div class="comp-tier-section" data-active="2" data-tier="operator"><div class="comp-tier-hdr has-active"><span class="comp-tier-name" data-zh="">競品</span><span class="comp-tier-name" data-en="">Competitors</span><span class="comp-active-badge has-active"><span data-zh="">2/9 活躍</span><span data-en="">2/9 active</span></span><span class="comp-tier-toggle" onclick="compTierToggle(this)"><span data-zh="">收合</span><span data-en="">Collapse</span></span></div><div class="comp-chips"><div class="comp-chip active threat-low" data-comp="VGW"><span>VGW</span><span>🟢</span><span class="comp-chip-count">1</span></div><div class="comp-chip active threat-low" data-comp="Stake.us"><span>Stake.us</span><span>🟢</span><span class="comp-chip-count">1</span></div><div class="comp-chip" data-comp="CrownCoins"><span>CrownCoins</span></div><div class="comp-chip" data-comp="Pulsz"><span>Pulsz</span></div><div class="comp-chip" data-comp="McLuck"><span>McLuck</span></div><div class="comp-chip" data-comp="WOW Vegas"><span>WOW Vegas</span></div><div class="comp-chip" data-comp="Sportzino"><span>Sportzino</span></div><div class="comp-chip" data-comp="Fortune Coins"><span>Fortune Coins</span></div><div class="comp-chip" data-comp="High5 Casino"><span>High5 Casino</span></div></div></div><div class="comp-tier-section" data-active="0" data-tier="hybrid"><div class="comp-tier-hdr"><span class="comp-tier-name" data-zh="">混合模式</span><span class="comp-tier-name" data-en="">Hybrid Model</span><span class="comp-active-badge"><span data-zh="">0/3 活躍</span><span data-en="">0/3 active</span></span><span class="comp-tier-toggle" onclick="compTierToggle(this)"><span data-zh="">展開</span><span data-en="">Expand</span></span></div><div class="comp-chips collapsed"><div class="comp-chip" data-comp="CardCrush"><span>CardCrush</span></div><div class="comp-chip" data-comp="Albumza"><span>Albumza</span></div><div class="comp-chip" data-comp="Zumbacards"><span>Zumbacards</span></div></div></div><div class="comp-tier-section" data-active="0" data-tier="client"><div class="comp-tier-hdr"><span class="comp-tier-name" data-zh="">客戶</span><span class="comp-tier-name" data-en="">Clients</span><span class="comp-active-badge"><span data-zh="">0/3 活躍</span><span data-en="">0/3 active</span></span><span class="comp-tier-toggle" onclick="compTierToggle(this)"><span data-zh="">展開</span><span data-en="">Expand</span></span></div><div class="comp-chips collapsed"><div class="comp-chip" data-comp="RealPlay"><span>RealPlay</span></div><div class="comp-chip" data-comp="LavishLuck"><span>LavishLuck</span></div><div class="comp-chip" data-comp="Funrize"><span>Funrize</span></div></div></div><div class="comp-tier-section" data-active="0" data-tier="supplier"><div class="comp-tier-hdr"><span class="comp-tier-name" data-zh="">供應商</span><span class="comp-tier-name" data-en="">Suppliers</span><span class="comp-active-badge"><span data-zh="">0/2 活躍</span><span data-en="">0/2 active</span></span><span class="comp-tier-toggle" onclick="compTierToggle(this)"><span data-zh="">展開</span><span data-en="">Expand</span></span></div><div class="comp-chips collapsed"><div class="comp-chip" data-comp="Pragmatic Play"><span>Pragmatic Play</span></div><div class="comp-chip" data-comp="AGS"><span>AGS</span></div></div></div></div>
+<div class="comp-legend">
+<span>🔴 <span data-zh="">高威脅</span><span data-en="">High</span>  🟠 <span data-zh="">中威脅</span><span data-en="">Medium</span>  🟢 <span data-zh="">低威脅</span><span data-en="">Low</span></span>
+<span data-zh="">數字 = 今日動態則數</span><span data-en="">Number = today's mentions</span>
+</div>
+</div>
+<!-- filter bar -->
+<div class="filter-bar" id="filterBar">
+<button class="filter-btn active" data-filter-type="section" data-value="all" onclick="filterSection('all')"><span data-zh="">全部</span><span data-en="">All</span></button>
+<button class="filter-btn" data-filter-type="section" data-value="regulation" onclick="filterSection('regulation')"><span data-zh="">⚖️ 法規</span><span data-en="">⚖️ Regulation</span></button>
+<button class="filter-btn" data-filter-type="section" data-value="competitor" onclick="filterSection('competitor')"><span data-zh="">💼 競品</span><span data-en="">💼 Competitor</span></button>
+<button class="filter-btn" data-filter-type="section" data-value="market_opportunity" onclick="filterSection('market_opportunity')"><span data-zh="">🌐 市場機會</span><span data-en="">🌐 Market</span></button>
+<button class="filter-btn" data-filter-type="section" data-value="product" onclick="filterSection('product')"><span data-zh="">🎮 產品</span><span data-en="">🎮 Product</span></button>
+<button class="filter-btn" data-filter-type="section" data-value="news" onclick="filterSection('news')"><span data-zh="">📰 新聞</span><span data-en="">📰 News</span></button>
+<span class="filter-sep">│</span>
+<button class="filter-btn active" data-filter-type="threat" data-value="all" onclick="filterThreat('all')"><span data-zh="">全部威脅</span><span data-en="">All</span></button>
+<button class="filter-btn" data-filter-type="threat" data-value="critical" onclick="filterThreat('critical')">🚨 <span data-zh="">緊急</span><span data-en="">Critical</span></button>
+<button class="filter-btn" data-filter-type="threat" data-value="high" onclick="filterThreat('high')">🔴 <span data-zh="">高</span><span data-en="">High</span></button>
+<button class="filter-btn" data-filter-type="threat" data-value="medium" onclick="filterThreat('medium')">🟠 <span data-zh="">中</span><span data-en="">Med</span></button>
+<button class="filter-btn" data-filter-type="threat" data-value="low" onclick="filterThreat('low')">🟢 <span data-zh="">低</span><span data-en="">Low</span></button>
+</div>
+<!-- sections — priority order matches gen_cards routing -->
+<div class="section-title" data-section="regulation">⚖️ <span data-zh="">法規風險</span><span data-en="">Regulatory Risk</span></div>
+<div class="news-grid" data-section="regulation" id="regulationGrid"><div class="news-card" data-category="regulation" data-threat="high"><div class="tags-row"><span class="threat-badge threat-high"><span data-zh="">🔴 高威脅</span><span data-en="">🔴 High</span></span><span class="tag cat-regulation"><span data-zh="">法規</span><span data-en="">Regulation</span></span><span class="tag source-tag">GNews:Sweepstakes</span><span class="dara-badge blocked"><span data-zh="">✅ Dara 已封鎖此州</span><span data-en="">✅ Dara already blocked here</span></span></div><div class="card-title"><a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTE5GLW9FQkhrcDdNSW1YRE9MRjNUQWc3S3FuaUJfb1NuMWt4TjRsYU1ZTWU1VnlXYmJpZ0xMVlhJRVJaU2pKVUdFa3FXdFlOSDh1LXRxR0p2RQ?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">2026年紐約抽獎式賭場法律：是否已被禁？有何變動 - gHacks</span><span data-en="">New York Sweepstakes Casino Law 2026: Is It Banned, and What Changed - gHacks</span></a></div><div class="card-summary"><span data-en="">New York Sweepstakes Casino Law 2026: Is It Banned, and What Changed gHacks</span></div><div class="analysis-block"><div class="analysis-title"><span data-zh="">📊 評估分析</span><span data-en="">📊 Impact Assessment</span></div><div class="analysis-text"><div data-zh=""><div class="analysis-line">💡 市場影響</div><div class="analysis-line">紐約州於2026年正式對抽獎式賭場實施禁令，迫使所有同業營運商全面撤出該州市場。此舉將徹底重塑美國東岸的合規版圖，並引發其他對博弈法規嚴格的州屬跟進立法。</div><div class="analysis-line">🎮 AceWin 角度（遊戲供應商）</div><div class="analysis-line">紐約州的禁令將使 AceWin 的遊戲在該州全面下架，影響範圍涵蓋 Dara 以及所有整合 AceWin 遊戲的競爭對手平臺。AceWin 在該州的營收損失等於所有合作營運商在當地的總營收加總，而非僅限於 Dara 的市佔部分。</div><div class="analysis-line">🏢 Dara 角度（平臺 / Operator）</div><div class="analysis-line">Dara 作為市佔率 0.75% 的第 34 名營運商，已提前完成紐約州的退場機制以符合法規要求。因此，該州新法對 Dara 而言已無實質的營運衝擊或衍生法律風險。</div></div></div></div><button class="copy-btn" onclick="copyCard(this)">⎘</button></div></div>
+<div class="section-title" data-section="competitor">💼 <span data-zh="">競品動態</span><span data-en="">Competitor Activity</span></div>
+<div class="news-grid" data-section="competitor" id="competitorGrid"><div class="news-card" data-category="market" data-threat="low"><div class="tags-row"><span class="threat-badge threat-low"><span data-zh="">🟢 低威脅</span><span data-en="">🟢 Low</span></span><span class="tag cat-market"><span data-zh="">市場</span><span data-en="">Market</span></span><span class="tag source-tag">GNews:Aristocrat</span></div><div class="card-title"><a href="https://news.google.com/rss/articles/CBMiwgFBVV95cUxPVEZWSUdlQ2NWZWMwb2FSM0VERUZ2ZUh6dUJuQ3FqMDloaWJqQkc2eGJPWGdHZE02UFg1OVMtUDltRDU0RjRqbFgxUmFrTl9NemEtWUJhMlBVQmdfV2s5OFh3dngyMHFHTER4M3kxSTVGcGZ2ZW1tRm8yblBJVU9CMTAwc3BGTnF3S3paY0dKcVd2R3JDblo3VGg4b1gzYUlrbDdPMXdERXBDSVkzUlc1N3FEa1VRMXROMm1CTGlFUmZmdw?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">Aristocrat Leisure (ASX:ALL) 創下十二個月新高，博弈產業龍頭氣勢如虹 - Kalkine Media</span><span data-en="">Aristocrat Leisure (ASX:ALL) Hits Twelve-Month High as Gaming Leader Keeps Momentum - Kalkine Media</span></a></div><div class="card-summary"><span data-zh="">遊戲業領導者 Aristocrat Leisure (ASX:ALL) 持續保持強勁動能，股價創下過去十二個月以來的最高紀錄。</span><span data-en="">Aristocrat Leisure (ASX:ALL) Hits Twelve-Month High as Gaming Leader Keeps Momentum Kalkine Media</span></div><button class="copy-btn" onclick="copyCard(this)">⎘</button></div><div class="news-card" data-category="market" data-threat="low"><div class="tags-row"><span class="threat-badge threat-low"><span data-zh="">🟢 低威脅</span><span data-en="">🟢 Low</span></span><span class="tag cat-market"><span data-zh="">市場</span><span data-en="">Market</span></span><span class="tag source-tag">GNews:VGW</span></div><div class="card-title"><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE91eWw0Q1lta1ZDNC1kT3V6a0taMjhSZ0dYdVlrNUdHcHpvdE1Ib19Rc1ZOUXZ2ekxmNThiZ09oVnJuSlFDSDJMVmlNV2pneVpIMEFPZXl5VzdWczdKcG42MFFYcUFQZ0dlbVE?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">類似 Chumba Casino 的網站：2026年最佳線上抽獎式賭場替代選擇 - Cleveland.com</span><span data-en="">Sites like Chumba Casino: Best online sweepstakes alternatives in 2026 - Cleveland.com</span></a></div><div class="card-summary"><span data-zh="">Cleveland.com 專欄作家 Matt MacKay 評測並整理了 2026 年八大最佳 Chumba Casino 替代網頁式抽獎賭場，為玩家提供獎金、遊戲多樣性與使用者體驗的最佳選擇。</span><span data-en="">Sites like Chumba Casino: Best online sweepstakes alternatives in 2026 Cleveland.com</span></div><button class="copy-btn" onclick="copyCard(this)">⎘</button></div><div class="news-card" data-category="market" data-threat="low"><div class="tags-row"><span class="threat-badge threat-low"><span data-zh="">🟢 低威脅</span><span data-en="">🟢 Low</span></span><span class="tag cat-market"><span data-zh="">市場</span><span data-en="">Market</span></span><span class="tag source-tag">GNews:Sweepstakes</span></div><div class="card-title"><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE1KTjlqNXgyZDhpQ3AtN19nR1daVkFfNnBFWmtMbWtNbUtBSS1UWXBQZUhOYTJkRVBZTVN2NkFHc3JKV3pEQUViOHdnRlNQcEhpSlduZEh1SHV1SlNhOEdnSExINDJHR2FxRkE?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">MyPrize.US 加密貨幣社群賭場：2026年最佳精選 - The Game Haus</span><span data-en="">MyPrize.US Crypto Social Casino: Our Best Picks 2026 - The Game Haus</span></a></div><div class="card-summary"><span data-zh="">The Game Haus 發布了針對 MyPrize.US 加密貨幣社群賭場（Crypto Social Casino）及 2026 年最佳美國博弈平臺的評測與精選指南。</span><span data-en="">MyPrize.US Crypto Social Casino: Our Best Picks 2026 The Game Haus</span></div><button class="copy-btn" onclick="copyCard(this)">⎘</button></div><div class="news-card" data-category="market" data-threat="low"><div class="tags-row"><span class="threat-badge threat-low"><span data-zh="">🟢 低威脅</span><span data-en="">🟢 Low</span></span><span class="tag cat-market"><span data-zh="">市場</span><span data-en="">Market</span></span><span class="tag source-tag">GNews:Sweepstakes</span></div><div class="card-title"><a href="https://news.google.com/rss/articles/CBMib0FVX3lxTE9oLUMxdnh6aVVlcDFvUjI4YllsRlFqYnFDVTlpNzZ4ZHBCSHJmNDB0QWxIQU5VYnFoOHAzeEU0VWNzT3YzNEIxQWVKb0pfQTB0NldLc1ZVbW9QNW1aelYxTWFfQkpKaWN6WDNhZGdYNA?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">Stake.us 優惠碼 ESNY：12月免存款獎金送出 250,000 Gold Coins + 25 Stake Cash - Elite Sports NY</span><span data-en="">Stake.us Promo Code ESNY: 250,000 Gold Coins + 25 Stake Cash With December’s No-Deposit Bonus - Elite Sports NY</span></a></div><div class="card-summary"><span data-zh="">Stake.us 推出的全新優惠碼 ESNY 提供新使用者 25 萬枚金幣與 25 筆 Stake Cash 的無存款紅利，適用於該社交賭場的豐富遊戲。</span><span data-en="">Stake.us Promo Code ESNY: 250,000 Gold Coins + 25 Stake Cash With December’s No-Deposit Bonus Elite Sports NY</span></div><button class="copy-btn" onclick="copyCard(this)">⎘</button></div></div>
+<div class="section-title" data-section="market_opportunity">🌐 <span data-zh="">市場機會</span><span data-en="">Market Opportunity</span></div>
+<div class="news-grid" data-section="market_opportunity" id="marketGrid"><p style="color:#64748b;font-size:12px;"><span data-zh="">今日無此類項目</span><span data-en="">No items in this section today</span></p></div>
+<div class="section-title" data-section="product">🎮 <span data-zh="">產品趨勢</span><span data-en="">Product Trends</span></div>
+<div class="news-grid" data-section="product" id="productGrid"><p style="color:#64748b;font-size:12px;"><span data-zh="">今日無此類項目</span><span data-en="">No items in this section today</span></p></div>
+<div class="section-title" data-section="news">📰 <span data-zh="">一般新聞</span><span data-en="">News</span></div>
+<div class="news-grid" data-section="news" id="newsGrid"><div class="news-card" data-category="market" data-threat="low"><div class="tags-row"><span class="threat-badge threat-low"><span data-zh="">🟢 低威脅</span><span data-en="">🟢 Low</span></span><span class="tag cat-market"><span data-zh="">市場</span><span data-en="">Market</span></span><span class="tag source-tag">GNews:Sweepstakes</span></div><div class="card-title"><a href="https://news.google.com/rss/articles/CBMixwFBVV95cUxNSEprNk5uLXhQU3czUWpoMjFoYkZiUUM0SFo1aEJrZnhEWGU1VjF5enpuLU1tSUhvWGppa0kzcmI4LW5GYlYtZlpybTFEV2JPZlFUbUdoNmdTMFU3VW1wc3N0ZFNlNlY4Y2E2T1pvdUJCN3BtSHBRU3lWRlNvTURZVFFVeW1ra0JaLW5tR0ZTdUJpY205YXJuYTh6VjJ6OHlIWDlyZF9yLWlOQ2tuUHU2NjhXZnpnX3l4bHhoZGtvQUZwcVJMNGVN?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">最新抽獎式賭場 | 2026年12月最佳全新 Sweeps Coins 賭場與社交賭場網站 - Action Network</span><span data-en="">New Sweepstakes Casinos | Best New Sweeps Coins Casino &amp; New Social Casino Sites in December 2026 - Action Network</span></a></div><div class="card-summary"><span data-zh="">Action Network 於 2026 年 12 月發布了最新指南，由商業新聞編輯 Zach Parkes 整理並比較了市場上最新的抽獎賭場（Sweepstakes Casinos）與社群賭場網站。</span><span data-en="">New Sweepstakes Casinos | Best New Sweeps Coins Casino &amp; New Social Casino Sites in December 2026 Action Network</span></div><button class="copy-btn" onclick="copyCard(this)">⎘</button></div><div class="news-card" data-category="market" data-threat="low"><div class="tags-row"><span class="threat-badge threat-low"><span data-zh="">🟢 低威脅</span><span data-en="">🟢 Low</span></span><span class="tag cat-market"><span data-zh="">市場</span><span data-en="">Market</span></span><span class="tag source-tag">GNews:Sweepstakes</span></div><div class="card-title"><a href="https://news.google.com/rss/articles/CBMiwwFBVV95cUxPdGR2RmpUbnFlRkFBT05hN3lnMDRzNGk4WVA2V2hSQ3VMVVZydzVmUUxGYWc0V3pTMlA5eUNkb1hxTmhUeFJmX0RLVVJJX3ZfWnFncHR0V0JzY3JfemlhY3BGQjhDMnRKWGRremQ4dS02TXVjMXNaY25oTHFUc0JBbWNYSExpRnBHQU1tbHhYdjF4OWNfeVFwTUw2Q3cwZVNwYnJfTWx3MmNJX1lFYmhJRWVtNnBwb2hlUVpWeklTc1lqclU?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">如何在 2026 年 12 月獲得抽獎式賭場無存款獎金 - RotoWire</span><span data-en="">How to Get a Sweepstakes Casino No Deposit Bonus in December 2026 - RotoWire</span></a></div><div class="card-summary"><span data-zh="">本文由 RotoWire 提供指南，介紹如何在 2026 年 12 月領取抽獎賭場（Sweepstakes Casino）的免存款獎金。</span><span data-en="">How to Get a Sweepstakes Casino No Deposit Bonus in December 2026 RotoWire</span></div><button class="copy-btn" onclick="copyCard(this)">⎘</button></div><div class="news-card" data-category="market" data-threat="low"><div class="tags-row"><span class="threat-badge threat-low"><span data-zh="">🟢 低威脅</span><span data-en="">🟢 Low</span></span><span class="tag cat-market"><span data-zh="">市場</span><span data-en="">Market</span></span><span class="tag source-tag">GNews:Sweepstakes</span></div><div class="card-title"><a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxNaWNXN2lCNEZBbnhGSHlWQkRpNGhCUEE5a3YwaHh6UmxpeEhKdW1oVW8xLUhBVm54OXlTaDFybTBBR3JTYXVKZTVJMWs1VlJ5UE13VkJIWUlVOGFhT3JuMFJaVnNyMktBVWszT1hxWjJEUUFWTS1uRE5DM3pMNUdsbl8xWl9YVDhzQlp3Q2UyVTkzSTBGOThDaFN3?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">12月最佳社群賭場註冊獎金 - RotoWire</span><span data-en="">Top Social Casino Sign Up Bonuses in December - RotoWire</span></a></div><div class="card-summary"><span data-zh="">RotoWire 推出了 12 月份最佳社群賭場（Social Casino）註冊獎金指南，為玩家整理了各類熱門平臺的優惠資訊。</span><span data-en="">Top Social Casino Sign Up Bonuses in December RotoWire</span></div><button class="copy-btn" onclick="copyCard(this)">⎘</button></div><div class="news-card" data-category="market" data-threat="low"><div class="tags-row"><span class="threat-badge threat-low"><span data-zh="">🟢 低威脅</span><span data-en="">🟢 Low</span></span><span class="tag cat-market"><span data-zh="">市場</span><span data-en="">Market</span></span><span class="tag source-tag">GNews:Sweepstakes</span></div><div class="card-title"><a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPMmJHSGZ0X2NlNDRzMHB6TDJWRml5Ti12REdkcmltR0lBelFMUjdmdmhnenRqVEVUdzRIeDdCZTlkNXY3VTd5TVc3SFpSMEkzU2laSnhSOG1JWlpjTkliY3pmaGVFNm9WYm1YRFZqQ0c2WHVtSEhrb2hfUXV6My1nbGE5VE5IdzRGRmM3NFBn?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">2026年12月不容錯過的最佳新社群賭場 - RotoWire</span><span data-en="">Best New Social Casino to Try This December 2026 - RotoWire</span></a></div><div class="card-summary"><span data-zh="">RotoWire 發布了 2026 年 12 月最佳新社交賭場推薦指南，為玩家提供最新的娛樂與投注選擇。</span><span data-en="">Best New Social Casino to Try This December 2026 RotoWire</span></div><button class="copy-btn" onclick="copyCard(this)">⎘</button></div><div class="news-card" data-category="market" data-threat="low"><div class="tags-row"><span class="threat-badge threat-low"><span data-zh="">🟢 低威脅</span><span data-en="">🟢 Low</span></span><span class="tag cat-market"><span data-zh="">市場</span><span data-en="">Market</span></span><span class="tag source-tag">GNews:Sweepstakes</span></div><div class="card-title"><a href="https://news.google.com/rss/articles/CBMihgFBVV95cUxNeUhpTDRicDdaa3NPWlU2bXlLQXp6TUE1MERseE1iTDdPbm15UVVnRzk0Xy12NHRlalAtWTMyOFhwU2dvRE8tT0F2elotZzRPNGtZTnVlVHlqeUowaWlWRUlzQ09WSEh5Z3psZ3lleWs4M3k4UktTLWJ1QmFQMmw4MHh5dVdyUQ?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">最佳社群賭場 App（2026年12月）：社群博弈 App - RotoWire</span><span data-en="">Best Social Casino Apps (December 2026): Social Gambling Apps - RotoWire</span></a></div><div class="card-summary"><span data-zh="">評選 2026 年 12 月最佳社群賭場 App 與社群博弈應用程式，由 RotoWire 提供。</span><span data-en="">Best Social Casino Apps (December 2026): Social Gambling Apps RotoWire</span></div><button class="copy-btn" onclick="copyCard(this)">⎘</button></div><div class="news-card" data-category="market" data-threat="low"><div class="tags-row"><span class="threat-badge threat-low"><span data-zh="">🟢 低威脅</span><span data-en="">🟢 Low</span></span><span class="tag cat-market"><span data-zh="">市場</span><span data-en="">Market</span></span><span class="tag source-tag">GNews:Sweepstakes</span></div><div class="card-title"><a href="https://news.google.com/rss/articles/CBMiwwFBVV95cUxOd2ZpU0dBTzZUVFNGVlUyUEJoWFpSZXlTUjI1N0U4YXB1U011bWtRRDhOaUZ6NzRuY1hna0dqVDZVbHNmSndLcjZieHItOGd3NXR6Z2RxeFFSVjc5U3QxWVhHS3BMU1RfZ3g4dVhkZUNmZVM0ZTFPMllPaXBJVmpXWFkwN3k2QUcxV2NhWmtLS0pLdzlneGgwMTYtZHlvczlSaDcwY3lLTDZTQWtHTzBDSDlzVHU5emU2aE1rbFI3a2NFWnM?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">社交賭場App：本週適合隨時隨地遊玩的iOS與Android 6大精選 - OregonLive.com</span><span data-en="">Social casino apps: 6 picks for iOS and Android to try on the go this week - OregonLive.com</span></a></div><div class="card-summary"><span data-zh="">OregonLive.com 推出了適用於 iOS 和 Android 平臺的六款社群賭場應用程式推薦清單，供玩家隨時隨地體驗。</span><span data-en="">Social casino apps: 6 picks for iOS and Android to try on the go this week OregonLive.com</span></div><button class="copy-btn" onclick="copyCard(this)">⎘</button></div><div class="news-card" data-category="market" data-threat="low"><div class="tags-row"><span class="threat-badge threat-low"><span data-zh="">🟢 低威脅</span><span data-en="">🟢 Low</span></span><span class="tag cat-market"><span data-zh="">市場</span><span data-en="">Market</span></span><span class="tag source-tag">GNews:Sweepstakes</span></div><div class="card-title"><a href="https://news.google.com/rss/articles/CBMiwwFBVV95cUxPSzRGN0NWYy03NnVGY1g1enROcTRIdnd0MDRhVDJlS3Nwc0g2UU0zR01YT1ZPR0lwQ1J3ZDduNjdTQ19CMzVfZ09fVnBMMlZVMzVycjg1QXFfRm5YTDBDMlRKaVZ0dFhFbWlxOUJnT3dsZXI1dm9JOEFYZzZnTVRHVUdaTnc5a1VOa1p2XzlwS1JJNEZOT1pMVUpkN281RHBRNnF1U29ya0ZaZVJUUS1fV1M5ZXE2Zmt1anQ3UmdFaHJQcms?oc=5" rel="noopener noreferrer" target="_blank"><span data-zh="">社交賭場清單：12月玩家們不斷回訪的10個網站 - PennLive.com</span><span data-en="">Social casino list: 10 sites players keep coming back to in December - PennLive.com</span></a></div><div class="card-summary"><span data-zh="">PennLive.com 公佈了 12 月份最受玩家歡迎且黏著度最高的 10 大社群賭場（Social casino）網站清單。</span><span data-en="">Social casino list: 10 sites players keep coming back to in December PennLive.com</span></div><button class="copy-btn" onclick="copyCard(this)">⎘</button></div></div>
+<div class="footer" id="footer"><span>🤖 Sweepstakes Casino 智能競品監控 | 2026-12-14 | 共 12 則 | 生成時間 2026-12-14 05:34 UTC</span><span style="color:#ef4444;">⚠️ 抓取失敗 RSS：Casino.org, SCCG Management, GNews:SweepsLaw</span></div>
+<script>
+var _sect='all', _threat='all';
+
+function setLang(l){
+  document.body.className = l==='en' ? 'lang-en' : '';
+  document.getElementById('btnZh').className = 'lang-btn'+(l==='zh'?' active':'');
+  document.getElementById('btnEn').className = 'lang-btn'+(l==='en'?' active':'');
+}
+function filterSection(s){
+  _sect=s;
+  document.querySelectorAll('[data-filter-type="section"]').forEach(b=>b.classList.toggle('active',b.dataset.value===s));
+  _applyFilters();
+}
+function filterThreat(t){
+  _threat=t;
+  document.querySelectorAll('[data-filter-type="threat"]').forEach(b=>b.classList.toggle('active',b.dataset.value===t));
+  _applyFilters();
+}
+function _applyFilters(){
+  // Filter only news/linkedin cards — never touch alert summary rows
+  document.querySelectorAll('.news-card[data-threat],.li-card[data-threat]').forEach(card=>{
+    card.style.display=(_threat==='all'||card.dataset.threat===_threat)?'':'none';
+  });
+  // Show/hide sections (title + grid) by section filter; hide empty grids
+  document.querySelectorAll('[data-section]').forEach(el=>{
+    var sectMatch=_sect==='all'||el.dataset.section===_sect;
+    if(!sectMatch){el.style.display='none';return;}
+    // If it's a grid, hide if all its cards are hidden
+    var cards=el.querySelectorAll('[data-threat]');
+    if(cards.length>0){
+      var anyVisible=[].some.call(cards,c=>c.style.display!=='none');
+      el.style.display=anyVisible?'':'none';
+    } else {
+      el.style.display='';
+    }
+  });
+}
+function compFilter(mode){
+  document.getElementById('compBtnAll').classList.toggle('active', mode==='all');
+  document.getElementById('compBtnActive').classList.toggle('active', mode==='active');
+  document.querySelectorAll('.comp-chip').forEach(chip=>{
+    chip.style.display = (mode==='active' && !chip.classList.contains('active')) ? 'none' : '';
+  });
+}
+function compTierToggle(btn){
+  const chips = btn.closest('.comp-tier-section').querySelector('.comp-chips');
+  const collapsed = chips.classList.toggle('collapsed');
+  const zh = btn.querySelector('[data-zh]');
+  const en = btn.querySelector('[data-en]');
+  if(zh) zh.textContent = collapsed ? '展開' : '收合';
+  if(en) en.textContent = collapsed ? 'Expand' : 'Collapse';
+}
+function copyCard(btn){
+  const card = btn.closest('.news-card,.li-card');
+  const title = card.querySelector('.card-title')?.innerText||'';
+  const url   = card.querySelector('a')?.href||'';
+  navigator.clipboard.writeText(title+'\n'+url);
+  btn.textContent='✓';setTimeout(()=>btn.textContent='⎘',1200);
+}
+</script>
+</body>
+</html>
